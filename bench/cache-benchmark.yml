@@ -1,0 +1,53 @@
+# Benchmark workflow for a fork of a Turborepo or Nx monorepo.
+#
+# Copy to .github/workflows/cache-benchmark.yml in a PUBLIC fork: GitHub's standard
+# runners are free in public repositories. Then run it from the Actions tab, or:
+#   gh workflow run cache-benchmark.yml --repo <you>/<fork> -f remote-cache=false
+#   gh workflow run cache-benchmark.yml --repo <you>/<fork> -f remote-cache=true
+#
+# The server address comes from the repository variable MONOREPO_CACHE_URL, which
+# scripts/start-tunnel.ps1 -Repo <you>/<fork> sets each time the tunnel starts.
+# Edit the three lines marked EDIT to match the repository being benchmarked.
+
+name: cache-benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      remote-cache:
+        description: Use the monorepo-cache server
+        type: boolean
+        default: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets the job ask GitHub for an OIDC token: no stored secrets
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22 # EDIT: the version the repository uses
+
+      - name: Connect to monorepo-cache
+        id: cache
+        if: ${{ inputs.remote-cache }}
+        uses: SonsoriIssah/monorepo-cache/action@main
+        with:
+          server-url: ${{ vars.MONOREPO_CACHE_URL }}
+          audience: monorepo-cache
+
+      - name: Install
+        run: npm ci # EDIT: pnpm install --frozen-lockfile / yarn install --immutable
+
+      - name: Build
+        run: npx turbo run build # EDIT: npx nx run-many -t build
+
+      - name: Cache stats
+        if: ${{ always() && steps.cache.outputs.connected == 'true' }}
+        run: |
+          token="${TURBO_TOKEN:-$NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN}"
+          curl -sS --max-time 10 -H "Authorization: Bearer ${token}" "${{ vars.MONOREPO_CACHE_URL }}/api/stats" || true

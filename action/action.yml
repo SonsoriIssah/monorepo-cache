@@ -1,0 +1,49 @@
+name: monorepo-cache
+description: Connect Turborepo and Nx to a monorepo-cache server with GitHub OIDC. No stored secrets.
+branding:
+  icon: database
+  color: blue
+
+inputs:
+  server-url:
+    description: Base URL of the monorepo-cache server, e.g. https://cache.example.com
+    required: true
+  audience:
+    description: OIDC audience the server expects. Defaults to server-url.
+    required: false
+    default: ''
+  turbo:
+    description: Export TURBO_API, TURBO_TOKEN and TURBO_TEAM.
+    required: false
+    default: 'true'
+  turbo-team:
+    description: Value for TURBO_TEAM. Defaults to the repository owner. The server ignores it.
+    required: false
+    default: ''
+  nx:
+    description: Export NX_SELF_HOSTED_REMOTE_CACHE_SERVER and NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN.
+    required: false
+    default: 'true'
+  fail-on-error:
+    description: Fail the step if the cache cannot be set up. By default the job continues without it.
+    required: false
+    default: 'false'
+
+outputs:
+  connected:
+    description: "'true' when later steps will use the remote cache."
+    value: ${{ steps.connect.outputs.connected }}
+
+runs:
+  using: composite
+  steps:
+    - id: connect
+      shell: bash
+      env:
+        INPUT_SERVER_URL: ${{ inputs.server-url }}
+        INPUT_AUDIENCE: ${{ inputs.audience }}
+        INPUT_TURBO: ${{ inputs.turbo }}
+        INPUT_TURBO_TEAM: ${{ inputs.turbo-team }}
+        INPUT_NX: ${{ inputs.nx }}
+        INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+      run: bash "${GITHUB_ACTION_PATH}/connect.sh"
