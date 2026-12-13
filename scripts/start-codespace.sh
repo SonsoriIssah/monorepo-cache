@@ -12,6 +12,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# `gh codespace ssh` sessions don't get the Codespace's variables. Read just the ones
+# needed from its env file, which also holds tokens that the server must not inherit.
+codespace_env=/workspaces/.codespaces/shared/.env
+if [ -z "${CODESPACE_NAME:-}" ] && [ -f "$codespace_env" ]; then
+  for name in CODESPACE_NAME GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN GITHUB_USER; do
+    value=$(sed -n "s/^${name}=//p" "$codespace_env" | head -1)
+    if [ -n "$value" ]; then printf -v "$name" '%s' "$value"; fi
+  done
+fi
+
 if [ -z "${CODESPACE_NAME:-}" ]; then
   echo "Run this inside a GitHub Codespace." >&2
   exit 1
