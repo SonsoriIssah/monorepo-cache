@@ -27,7 +27,7 @@ Hosted caches tie you to one vendor. Some CI runner providers have no Turborepo 
   3. the default branch.
 
   This follows GitHub's own Actions cache rules. `pull_request_target` and `workflow_run` jobs get read-only tokens. So a pull request can never replace an artifact that `main` downloads.
-- **Never breaks a build.** Every status code is one that the CLI in question treats as "carry on without the cache". For Nx this matters most: a 401 or an unexpected 4xx stops the whole run. The Action warns and continues when the server is down, unless you set `fail-on-error`.
+- **Doesn't break builds over errors it controls.** Every status code is one that the CLI in question treats as "carry on without the cache". For Nx this matters most: a 401 or an unexpected 4xx stops the whole run. The Action warns and continues when the server is down, unless you set `fail-on-error`. One case is outside the server's control: if the connection drops in the middle of a download, Nx stops the run ([seen in testing](docs/LAPTOP_TUNNEL.md#what-this-setup-can-and-cant-show)), so run the server somewhere with a reliable connection.
 - **Never serves a partial upload.** Uploads stream to a temporary file. They are checked against `Content-Length`, or against chunked framing when a proxy re-chunks them, synced to disk, and only then published. Tests over real sockets cover this.
 - **Content-addressed storage.** Identical artifacts are stored once, however many branches use them.
 - **Shows what it saved.** `GET /api/stats` reports hits, misses, uploads, hit rate and build time saved for the token's repository.
