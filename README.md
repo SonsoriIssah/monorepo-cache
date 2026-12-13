@@ -50,7 +50,7 @@ export TURBO_API=http://localhost:8080 TURBO_TOKEN=dev-token-change-me-0123 TURB
 export NX_SELF_HOSTED_REMOTE_CACHE_SERVER=http://localhost:8080 NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=dev-token-change-me-0123
 ```
 
-To try it from GitHub Actions without a server to rent, see [Running the cache from a laptop](docs/LAPTOP_TUNNEL.md).
+To try it from GitHub Actions without renting a server, run it in a free [GitHub Codespace](docs/CODESPACE.md), close to GitHub's runners. Or, for a quick functional check, run it [on your laptop behind a tunnel](docs/LAPTOP_TUNNEL.md).
 
 ## In GitHub Actions
 
