@@ -104,10 +104,9 @@ A working first version. Planned next:
 
 - eviction with a storage quota, and garbage collection of unreferenced blobs;
 - Prometheus metrics;
-- a Docker image;
-- benchmarks on real monorepos.
+- a Docker image.
 
-Measured results on real projects are in [BENCHMARKS.md](BENCHMARKS.md). Design notes are in [docs/DESIGN.md](docs/DESIGN.md).
+Measured on typescript-eslint's build, type-check and unit-test tasks, warm CI runs took 13 s instead of 2 minutes; method and every run are in [BENCHMARKS.md](BENCHMARKS.md). Design notes are in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Licence
 
