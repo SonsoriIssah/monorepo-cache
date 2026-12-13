@@ -107,7 +107,7 @@ A working first version. Planned next:
 - a Docker image;
 - benchmarks on real monorepos.
 
-Design notes are in [docs/DESIGN.md](docs/DESIGN.md).
+Measured results on real projects are in [BENCHMARKS.md](BENCHMARKS.md). Design notes are in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Licence
 
